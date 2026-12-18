@@ -41,6 +41,28 @@ describe('Composer', () => {
     expect(screen.getByRole('button', { name: '发送' })).toHaveProperty('disabled', true);
   });
 
+  it('Shift+Enter in a numbered item starts the next number, and on an empty item ends the list; nothing is sent', () => {
+    const { box, onSend } = setup();
+    const el = box as HTMLTextAreaElement;
+    fireEvent.change(el, { target: { value: '1. Model: X200' } });
+    el.setSelectionRange(el.value.length, el.value.length);
+    expect(fireEvent.keyDown(el, { key: 'Enter', shiftKey: true })).toBe(false);
+    expect(el.value).toBe('1. Model: X200\n2. ');
+    expect(el.selectionStart).toBe(el.value.length);
+    fireEvent.keyDown(el, { key: 'Enter', shiftKey: true });
+    expect(el.value).toBe('1. Model: X200\n');
+    // A line that is no list item is left to the box, as before.
+    fireEvent.change(el, { target: { value: '第一行' } });
+    el.setSelectionRange(3, 3);
+    expect(fireEvent.keyDown(el, { key: 'Enter', shiftKey: true })).toBe(true);
+    // While an input method is composing, the key is the input method's.
+    fireEvent.change(el, { target: { value: '1. a' } });
+    el.setSelectionRange(4, 4);
+    expect(fireEvent.keyDown(el, { key: 'Enter', shiftKey: true, isComposing: true })).toBe(true);
+    expect(el.value).toBe('1. a');
+    expect(onSend).not.toHaveBeenCalled();
+  });
+
   it('shows a stop button while running', () => {
     const { onStop } = setup(true);
     fireEvent.click(screen.getByRole('button', { name: '停止' }));
