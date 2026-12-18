@@ -1,4 +1,4 @@
-// Multi-line input. Enter sends, Shift+Enter adds a line. While an IME is
+// Multi-line input. Enter sends, Shift+Enter adds a line (in a list item, the next item). While an IME is
 // composing (Chinese pinyin etc.), Enter confirms the candidate and never sends.
 // In the box: the text, attachments, send. Under the box: the working folder
 // (new conversation) on the left; model, approval and how full the context is
@@ -17,6 +17,7 @@ import type { ContextBreakdown } from '@spica/protocol';
 import { tokenText } from './tokens';
 import { ContextCard } from './ContextCard';
 import { useEscape } from '../ui/escape';
+import { continueList } from './list-continue';
 
 export { tokenText };
 
@@ -308,7 +309,23 @@ export function Composer({ running, onSend, onStop, sessionKey, tools }: Compose
       onStop();
       return;
     }
-    if (e.key !== 'Enter' || e.shiftKey || isComposing(e)) return;
+    if (e.key !== 'Enter' || isComposing(e)) return;
+    if (e.shiftKey) {
+      // A new line inside a list item starts the next item; anywhere else the box breaks the line itself.
+      const el = e.currentTarget;
+      const edit = continueList(el.value, el.selectionStart, el.selectionEnd);
+      if (!edit) return;
+      e.preventDefault();
+      el.setSelectionRange(edit.from, edit.to);
+      // As typed text, so Ctrl+Z takes it back; where that is not offered, written straight into the box.
+      const typed = edit.insert ? document.execCommand?.('insertText', false, edit.insert) : document.execCommand?.('delete');
+      if (!typed) {
+        el.setRangeText(edit.insert, edit.from, edit.to, 'end');
+        update(el.value);
+      }
+      el.setSelectionRange(edit.caret, edit.caret);
+      return;
+    }
     e.preventDefault();
     send();
   };
