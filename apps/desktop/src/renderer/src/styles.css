@@ -1195,15 +1195,13 @@ button.tree-twisty:hover {
   user-select: text;
 }
 
-/* The content column (messages, the input box, what is queued, the notices, the inbox): COLUMN_WIDTH wide at most,
-   where it rests with nothing docked on the right, pushed left by a right panel (shell/layout.ts centreShift, set on
-   .main as --centre-shift). */
+/* The content column (messages, the input box, what is queued, the notices, the inbox): COLUMN_WIDTH wide at most
+   (shell/layout.ts), in the middle of the conversation: between the sidebar and whatever is docked on the right. */
 .transcript-column,
 .composer-stack,
 .inbox-column,
 .queued,
 .run-notices {
-  translate: var(--centre-shift, 0px) 0;
 }
 
 /* In the scrolling box (a column): it fills what the input area at its foot leaves. */
@@ -2470,7 +2468,6 @@ label.ask-row:active {
   width: calc(100% - 28px);
   max-width: 760px;
   margin: 0 auto 8px;
-  translate: var(--centre-shift, 0px) 0;
 }
 
 /* Its place says it waits on the user: the boxes' edge (.ask-card, above), not the accent, so it does not stack a
@@ -2905,8 +2902,7 @@ label.ask-row:active {
   align-items: center;
   justify-content: center;
   gap: 14px;
-  /* On the content column's middle: twice the shift on one side moves the middle by the shift. */
-  padding: 24px max(24px, calc(24px - 2 * var(--centre-shift, 0px))) 24px max(24px, calc(24px + 2 * var(--centre-shift, 0px)));
+  padding: 24px;
   color: var(--spica-ink);
 }
 
@@ -2933,7 +2929,7 @@ label.ask-row:active {
 
 .to-bottom {
   position: absolute;
-  left: calc(50% + var(--centre-shift, 0px));
+  left: 50%;
   bottom: 10px;
   transform: translateX(-50%);
   width: 32px;
@@ -4180,8 +4176,7 @@ button.ctx-row:hover {
 
 .composer-note {
   margin: -10px 0 0;
-  /* On the content column's middle, as .empty-chat. */
-  padding: 0 max(24px, calc(24px - 2 * var(--centre-shift, 0px))) 10px max(24px, calc(24px + 2 * var(--centre-shift, 0px)));
+  padding: 0 24px 10px;
   text-align: center;
   font-size: var(--fs-caption);
   line-height: var(--lh-caption);
@@ -9505,7 +9500,6 @@ input[type='radio']:disabled {
   width: calc(100% - 28px);
   max-width: 760px;
   margin: 0 auto 8px;
-  translate: var(--centre-shift, 0px) 0;
 }
 
 .plan-strip {
@@ -9654,7 +9648,6 @@ input[type='radio']:disabled {
   max-width: 760px;
   margin: 0 auto;
   padding: 28px 24px 24px;
-  translate: var(--centre-shift, 0px) 0;
 }
 
 .project-section {
