@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FakeBackend } from '../../../main/backend/fake';
-import { AgentStore, cwdErrorText, displayTitle, friendlyError } from './agent';
+import { AgentStore, cwdErrorText, displayTitle, friendlyError, launchSession } from './agent';
 import type { SessionInfo } from '@spica/protocol';
 
 describe('friendlyError', () => {
@@ -20,6 +20,20 @@ describe('conversation names', () => {
 });
 
 describe('AgentStore', () => {
+  it('a start never opens on the mail sorting thread, though it is top-level and first in the list', async () => {
+    const backend = new FakeBackend({ speed: 0, seed: false });
+    const real = await backend.listSessions();
+    const triage = { ...(real[0] ?? {}), id: 'ses_triage', parentId: null, role: 'top', templateId: 'mail-triage', title: null } as unknown as SessionInfo;
+    vi.spyOn(backend, 'listSessions').mockResolvedValue([triage, ...real]);
+    const store = new AgentStore({ agent: backend, onAgentEvent: (l) => backend.onEvent(l) });
+    await store.init();
+    expect(store.state.get().activeId).not.toBe('ses_triage');
+    expect(store.state.get().transcripts.ses_triage).toBeUndefined();
+    expect(launchSession([triage])).toBeNull();
+    const chat = { id: 'ses_chat', parentId: null, role: 'top' } as unknown as SessionInfo;
+    expect(launchSession([triage, chat])).toBe('ses_chat');
+  });
+
   it('a stop at a provider’s 花费上限 keeps its words, its 模型 button and the provider after the conversation is read again; 未计价 reaches the list', async () => {
     const backend = new FakeBackend({ speed: 0, seed: false });
     const store = new AgentStore({ agent: backend, onAgentEvent: (l) => backend.onEvent(l) });
