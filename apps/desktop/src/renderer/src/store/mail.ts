@@ -4,12 +4,9 @@
 import { useSyncExternalStore } from 'react';
 import type { AgentApi, CoreEvent, MailFeedback, MailItem } from '@spica/protocol';
 import { Store } from './external';
-import { friendlyError } from './agent';
+import { friendlyError, MAIL_TRIAGE_TEMPLATE as TRIAGE_TEMPLATE } from './agent';
 import { flaggedMailIds } from './transcript';
 import { t } from '../../../shared/i18n';
-
-/** Template of the pipeline's own thread (it is a top-level session). */
-const TRIAGE_TEMPLATE = 'mail-triage';
 
 export interface MailView {
   /** False when this backend has no mail pipeline. */

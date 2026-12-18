@@ -2,7 +2,7 @@
 import { mcpApiOf } from './settings/mcp-api';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { DesktopBridge } from '../../shared/bridge';
-import { AgentStore, displayTitle, friendlyError, useAgent } from './store/agent';
+import { AgentStore, displayTitle, friendlyError, MAIL_TRIAGE_TEMPLATE, useAgent } from './store/agent';
 import { ShellStore, useShell } from './store/shell';
 import { centreShift, computeLayout, infoFits, monitorFits, panelWidths, previewFloats, previewMaxWidth, toggleFrom, type Floating, type Open } from './shell/layout';
 import { Resizer } from './shell/Resizer';
@@ -79,9 +79,6 @@ export interface AppProps {
 
 /** 'project': the page of a project that holds sub-projects. */
 type View = 'chat' | 'inbox' | 'plugin' | 'project' | 'schedule';
-
-/** Role template of the core's mail sorting thread; it lives in the inbox, not the sidebar. */
-const MAIL_TRIAGE_TEMPLATE = 'mail-triage';
 
 /** What the core's standing top-level agent is called until someone renames it. */
 

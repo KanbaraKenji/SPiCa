@@ -99,6 +99,18 @@ export function cwdErrorText(r: Extract<SetCwdResult, { ok: false }>): string {
   }
 }
 
+/** Role template of the core's mail sorting thread: a top-level conversation that lives in the inbox, never in the sidebar. */
+export const MAIL_TRIAGE_TEMPLATE = 'mail-triage';
+
+/**
+ * The conversation a start opens on when none is asked for: the core's standing one, else the first in the list.
+ * Never the mail sorting thread (it is top-level too, and not a conversation the sidebar shows).
+ */
+export function launchSession(sessions: SessionInfo[]): string | null {
+  const shown = sessions.filter((s) => s.templateId !== MAIL_TRIAGE_TEMPLATE);
+  return shown.find((s) => s.role === 'top')?.id ?? shown[0]?.id ?? null;
+}
+
 export class AgentStore {
   readonly state = new Store<AgentView>({ sessions: [], loaded: false, activeId: null, transcripts: {}, globalCostUsd: 0, firstLines: {}, projects: [], activity: {}, topId: null, draft: { approvalMode: 'manual' }, memories: null, memoryEntries: null, tidies: null, memoryAsks: null });
   readonly #api: AgentApi;
@@ -134,7 +146,7 @@ export class AgentStore {
     }
     try {
       const sessions = await this.#api.listSessions();
-      const first = preferredId ?? sessions.find((s) => s.role === 'top')?.id ?? sessions[0]?.id ?? null;
+      const first = preferredId ?? launchSession(sessions);
       this.state.set((v) => ({ ...v, sessions, loaded: true, activeId: v.activeId ?? first }));
       void this.#nameUntitled(sessions);
       if (first) await this.load(first);
